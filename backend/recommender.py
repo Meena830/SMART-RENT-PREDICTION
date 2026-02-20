@@ -274,6 +274,11 @@ class RecommendationEngine:
                     }
                 }
                 
+                # Get images
+                images = self._get_property_images(recommendation['id'])
+                recommendation['images'] = images
+                recommendation['image'] = images[0]
+                
                 recommendations.append(recommendation)
                 
             except Exception as e:
@@ -286,3 +291,112 @@ class RecommendationEngine:
         
         # Limit to 50 results explicitly if needed, or return all
         return recommendations
+
+    def _get_property_images(self, property_id: str) -> List[str]:
+        """
+        Get a deterministic set of images (Exterior + Interior) for a property based on its ID.
+        Uses Indian-style residential property images.
+        """
+        # Pool of Indian-style real estate images from Unsplash
+        # --- EXTERIOR: Indian apartments, flats, houses, villas (18 photos) ---
+        exterior_images = [
+            # Indian apartment complex / residential tower
+            "https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=800&q=80",
+            # Indian city residential buildings
+            "https://images.unsplash.com/photo-1486406146926-c627a92ad1ab?w=800&q=80",
+            # Modern Indian apartment tower
+            "https://images.unsplash.com/photo-1574362848149-11496d93a7c7?w=800&q=80",
+            # Indian residential complex
+            "https://images.unsplash.com/photo-1460317442991-0ec209397118?w=800&q=80",
+            # Indian style house with balcony
+            "https://images.unsplash.com/photo-1582063289852-62e3ba2747f8?w=800&q=80",
+            # Colorful Indian building facade
+            "https://images.unsplash.com/photo-1555636222-cae831e670b3?w=800&q=80",
+            # Indian flat with terrace
+            "https://images.unsplash.com/photo-1567684014761-b65e2e59b9eb?w=800&q=80",
+            # Modern Indian villa style
+            "https://images.unsplash.com/photo-1613490493576-7fde63acd811?w=800&q=80",
+            # Indian residential street view
+            "https://images.unsplash.com/photo-1580216643062-cf460548a66a?w=800&q=80",
+            # Gated community in India
+            "https://images.unsplash.com/photo-1605146769289-440113cc3d00?w=800&q=80",
+            # Luxury Indian apartment tower with pool
+            "https://images.unsplash.com/photo-1515263487990-61b07816b324?w=800&q=80",
+            # Indian townhouse row
+            "https://images.unsplash.com/photo-1572120360610-d971b9d7767c?w=800&q=80",
+            # Indian apartment with painted exterior
+            "https://images.unsplash.com/photo-1580041065738-e72023775cdc?w=800&q=80",
+            # Indian flat block with cars parked
+            "https://images.unsplash.com/photo-1554995207-c18c203602cb?w=800&q=80",
+            # Indian premium villa front gate
+            "https://images.unsplash.com/photo-1600047509807-ba8f99d2cdde?w=800&q=80",
+            # Indian apartment with garden
+            "https://images.unsplash.com/photo-1600566753086-00f18f6b0f30?w=800&q=80",
+            # Residential tower evening view
+            "https://images.unsplash.com/photo-1448630360428-65456659e233?w=800&q=80",
+            # Indian independent house
+            "https://images.unsplash.com/photo-1600585154526-990dced4db0d?w=800&q=80"
+        ]
+        
+        # --- INTERIOR: Indian-style living rooms, bedrooms, kitchens (16 photos) ---
+        interior_images = [
+            # Indian style living room with warm tones
+            "https://images.unsplash.com/photo-1631679706909-1844bbd07221?w=800&q=80",
+            # Cozy bedroom with Indian decor
+            "https://images.unsplash.com/photo-1522771739844-6a9f6d5f14af?w=800&q=80",
+            # Indian kitchen with marble counter
+            "https://images.unsplash.com/photo-1556909114-f6e7ad7d3136?w=800&q=80",
+            # Warm living room with sofa
+            "https://images.unsplash.com/photo-1585128903994-9788298932a4?w=800&q=80",
+            # Bright Indian bedroom
+            "https://images.unsplash.com/photo-1617325247661-675e8b37b201?w=800&q=80",
+            # Modern Indian modular kitchen  
+            "https://images.unsplash.com/photo-1556909172-54557c7e4fb7?w=800&q=80",
+            # Hall/drawing room Indian flat
+            "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
+            # Indian balcony/veranda view
+            "https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=800&q=80",
+            # Dining area Indian home
+            "https://images.unsplash.com/photo-1617806118233-18e1de247200?w=800&q=80",
+            # Indian bathroom/washroom
+            "https://images.unsplash.com/photo-1552321554-5fefe8c9ef14?w=800&q=80",
+            # Traditional Indian bedroom with wooden furniture
+            "https://images.unsplash.com/photo-1505693416388-ac5ce068fe85?w=800&q=80",
+            # Indian living room with TV unit
+            "https://images.unsplash.com/photo-1583847268964-b28dc8f51f92?w=800&q=80",
+            # Indian kitchen with gas stove setup
+            "https://images.unsplash.com/photo-1556909190-eccf4a8bf97a?w=800&q=80",
+            # Indian study room / work from home space
+            "https://images.unsplash.com/photo-1593062096033-9a26b09da705?w=800&q=80",
+            # Indian flat corridor/hallway
+            "https://images.unsplash.com/photo-1560185893-a55cbc8c57e8?w=800&q=80",
+            # Indian bedroom with wardrobe
+            "https://images.unsplash.com/photo-1616594039964-ae9021a400a0?w=800&q=80"
+        ]
+        
+        # Use ID to seed random selection (deterministic)
+        hash_val = hash(property_id)
+        
+        # Select 1 exterior
+        ext_idx = abs(hash_val) % len(exterior_images)
+        selected_images = [exterior_images[ext_idx]]
+        
+        # Select 4 interiors (different rooms) for a richer gallery
+        num_interiors = 4
+        
+        # Rotate hash for subsequent selections to maximize diversity
+        current_hash = hash_val
+        used_indices = set()
+        for _ in range(num_interiors):
+            current_hash = hash(str(current_hash) + property_id)
+            int_idx = abs(current_hash) % len(interior_images)
+            # Avoid duplicate interior images
+            attempts = 0
+            while int_idx in used_indices and attempts < len(interior_images):
+                current_hash = hash(str(current_hash) + str(attempts))
+                int_idx = abs(current_hash) % len(interior_images)
+                attempts += 1
+            used_indices.add(int_idx)
+            selected_images.append(interior_images[int_idx])
+            
+        return selected_images

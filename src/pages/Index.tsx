@@ -24,6 +24,7 @@ export interface PropertyListing {
   lon: number;
   amenities: string[];
   image: string;
+  images?: string[];
   distance_metro?: number;
   distance_hospital?: number;
   distance_mall?: number;
@@ -54,7 +55,7 @@ const Index = () => {
     try {
       // 1. Geocode the location
       const geocoder = new google.maps.Geocoder();
-      
+
       let lat = mapCenter.lat;
       let lng = mapCenter.lng;
 
@@ -104,7 +105,8 @@ const Index = () => {
           lat: item.lat || lat, // Fallback if backend doesn't send
           lon: item.lon || lng,
           amenities: item.amenities || [],
-          image: "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80", // Placeholder
+          image: item.image || "https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80",
+          images: item.images || ["https://images.unsplash.com/photo-1560448204-e02f11c3d0e2?w=800&q=80"],
           distance_metro: item.distance_metro,
           distance_hospital: item.distance_hospital,
           distance_mall: item.distance_mall
@@ -129,9 +131,9 @@ const Index = () => {
   return (
     <div className="min-h-screen bg-background">
       <NoBrokerHeader />
-      
+
       <main className="container mx-auto px-4 py-6">
-        <SearchBar 
+        <SearchBar
           onSearch={handleSearch}
           onLocationSelect={(loc) => setMapCenter(loc)}
         />
@@ -139,7 +141,7 @@ const Index = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 mt-6">
           {/* Filter Panel - Left Sidebar */}
           <aside className="lg:col-span-3">
-            <FilterPanel 
+            <FilterPanel
               filters={filters}
               onFiltersChange={setFilters}
             />
@@ -181,7 +183,7 @@ const Index = () => {
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05 }}
                     >
-                      <ListingCard 
+                      <ListingCard
                         property={property}
                         onClick={() => setSelectedProperty(property)}
                       />
@@ -195,7 +197,7 @@ const Index = () => {
           {/* Map View - Right Sidebar */}
           <aside className="lg:col-span-3">
             <div className="sticky top-6">
-              <MapView 
+              <MapView
                 center={mapCenter}
                 properties={listings}
                 onPropertySelect={setSelectedProperty}
@@ -206,7 +208,7 @@ const Index = () => {
 
         {/* Recommendations Section */}
         {recommendations.length > 0 && (
-          <RecommendationPanel 
+          <RecommendationPanel
             recommendations={recommendations}
             onPropertyClick={setSelectedProperty}
           />
@@ -214,7 +216,7 @@ const Index = () => {
       </main>
 
       {/* Property Details Drawer */}
-      <DrawerDetails 
+      <DrawerDetails
         property={selectedProperty}
         onClose={() => setSelectedProperty(null)}
       />

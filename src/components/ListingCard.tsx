@@ -27,18 +27,25 @@ const ListingCard = ({ property, onClick }: ListingCardProps) => {
         <div className="grid grid-cols-12 gap-4 p-4">
           {/* Image */}
           <div className="col-span-4">
-            <div className="relative w-full h-32 bg-muted rounded-lg overflow-hidden">
+            <div className="relative w-full h-32 bg-muted rounded-lg overflow-hidden group">
               <img
-                src={property.image || "/placeholder.svg"}
+                src={property.images?.[0] || property.image || "/placeholder.svg"}
                 alt={property.title}
-                className="w-full h-full object-cover"
+                className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
               />
-              {property.predictedPrice && Math.abs(percentDiff) > 1 && (
-                <div className={`absolute top-2 right-2 ${isGoodDeal ? 'bg-green-500' : 'bg-red-500'} text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm`}>
-                  {isGoodDeal ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
-                  {Math.abs(percentDiff).toFixed(0)}%
-                </div>
-              )}
+              <div className="absolute top-2 right-2 flex flex-col gap-1 items-end">
+                {property.predictedPrice && Math.abs(percentDiff) > 1 && (
+                  <div className={`${isGoodDeal ? 'bg-green-500' : 'bg-red-500'} text-white text-xs font-bold px-2 py-1 rounded-full flex items-center gap-1 shadow-sm`}>
+                    {isGoodDeal ? <TrendingDown className="h-3 w-3" /> : <TrendingUp className="h-3 w-3" />}
+                    {Math.abs(percentDiff).toFixed(0)}%
+                  </div>
+                )}
+                {property.images && property.images.length > 1 && (
+                  <span className="bg-black/60 text-white text-[10px] px-1.5 py-0.5 rounded-md backdrop-blur-sm">
+                    1/{property.images.length}
+                  </span>
+                )}
+              </div>
             </div>
           </div>
 

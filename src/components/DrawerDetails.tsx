@@ -27,12 +27,27 @@ const DrawerDetails = ({ property, onClose }: DrawerDetailsProps) => {
 
         <div className="mt-6 space-y-6">
           {/* Image Gallery */}
-          <div className="rounded-lg overflow-hidden">
-            <img 
-              src={property.image || "/placeholder.svg"} 
-              alt={property.title}
-              className="w-full h-64 object-cover"
-            />
+          <div className="space-y-2">
+            <div className="rounded-lg overflow-hidden">
+              <img
+                src={property.images?.[0] || property.image || "/placeholder.svg"}
+                alt={property.title}
+                className="w-full h-64 object-cover"
+              />
+            </div>
+            {property.images && property.images.length > 1 && (
+              <div className="grid grid-cols-3 gap-2">
+                {property.images.slice(1).map((img, idx) => (
+                  <div key={idx} className="rounded-md overflow-hidden h-20">
+                    <img
+                      src={img}
+                      alt={`${property.title} - ${idx + 2}`}
+                      className="w-full h-full object-cover hover:scale-110 transition-transform duration-300"
+                    />
+                  </div>
+                ))}
+              </div>
+            )}
           </div>
 
           {/* Price Section */}

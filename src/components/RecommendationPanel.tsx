@@ -45,16 +45,21 @@ const RecommendationPanel = ({ recommendations, onPropertyClick }: Recommendatio
                 className="cursor-pointer hover:shadow-card-hover transition-all overflow-hidden"
               >
                 <div className="relative">
-                  <div className="h-40 bg-muted">
+                  <div className="h-40 bg-muted overflow-hidden group">
                     <img
-                      src={property.image || "/placeholder.svg"}
+                      src={property.images?.[0] || property.image || "/placeholder.svg"}
                       alt={property.title}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-500 group-hover:scale-110"
                     />
                   </div>
                   <Badge className="absolute top-3 left-3 bg-primary">
                     #{index + 1} Best Match
                   </Badge>
+                  {property.images && property.images.length > 1 && (
+                    <Badge variant="secondary" className="absolute bottom-3 right-3 bg-black/60 text-white hover:bg-black/70 backdrop-blur-sm border-none">
+                      {property.images.length} Photos
+                    </Badge>
+                  )}
                 </div>
 
                 <div className="p-4">
